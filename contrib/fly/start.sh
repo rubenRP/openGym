@@ -17,6 +17,14 @@ fi
 CONTENT_SECURITY_POLICY="${CONTENT_SECURITY_POLICY:-$(cat /etc/nginx/opengym-csp)}"
 export NGINX_PORT PORT CONTENT_SECURITY_POLICY
 
+# On Fly.io the app's own address, https://<app>.fly.dev, unless RP_ID and ORIGIN are set
+# (your own domain). Fly sets FLY_APP_NAME on every Machine.
+if [ -n "${FLY_APP_NAME:-}" ]; then
+  RP_ID="${RP_ID:-$FLY_APP_NAME.fly.dev}"
+  ORIGIN="${ORIGIN:-https://$FLY_APP_NAME.fly.dev}"
+  export RP_ID ORIGIN
+fi
+
 opengym-check-base-path
 
 # Only variables that are set are substituted, as in the nginx image: the template's own nginx
