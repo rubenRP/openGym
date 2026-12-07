@@ -1,18 +1,18 @@
-# openGym on Fly.io, one Machine with one volume. Steps in contrib/fly/README.md.
-# Replace CHANGE-ME (three times) with your app's name, then deploy from the repository root:
-#
-#   fly deploy . --config contrib/fly/fly.toml --dockerfile contrib/fly/Dockerfile
+# openGym on Fly.io, one Machine with one volume (contrib/fly/README.md).
+# At the repository root because Fly's "Launch from GitHub" only looks here. No `app` line: the
+# launcher names the app, and from the command line it is `fly deploy --app <name>`.
+# RP_ID and ORIGIN default to https://<app>.fly.dev (contrib/fly/start.sh); set both in [env]
+# below for your own domain.
 
-app = "CHANGE-ME"
 primary_region = "mad"
 # start.sh stops nginx and the API on TERM; Fly's default signal is INT.
 kill_signal = "SIGTERM"
 kill_timeout = "10s"
 
+[build]
+  dockerfile = "contrib/fly/Dockerfile"
+
 [env]
-  # Passkeys are bound to this exact hostname, over HTTPS.
-  RP_ID = "CHANGE-ME.fly.dev"
-  ORIGIN = "https://CHANGE-ME.fly.dev"
   RP_NAME = "openGym"
   # The first profile created on the empty instance becomes its admin (.env.example).
   FIRST_USER_ADMIN = "1"

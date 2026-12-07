@@ -14,58 +14,58 @@ all of it is gone on the next deploy or restart.
 - `Dockerfile`: builds the frontend like `web/Dockerfile`, then runs nginx and the API side by
   side in one image. nginx uses `web/nginx.conf.template` unchanged.
 - `start.sh`: renders that template, starts both processes, and stops the container when
-  either one exits so the platform restarts it.
-- `fly.toml`: one always-on Machine, the volume at `/data`, HTTPS, and a health check.
+  either one exits so the platform restarts it. On Fly.io it sets `RP_ID` and `ORIGIN` to
+  `https://<app>.fly.dev` unless you set them.
+- `../../fly.toml`, at the repository root because Fly's web launcher only looks there: one
+  always-on Machine, the volume at `/data`, HTTPS, and a health check. It points Fly at this
+  Dockerfile.
 
-## Deploy
+## Deploy from the Fly.io website
 
-You need [flyctl](https://fly.io/docs/flyctl/install/) and a Fly account with a card added.
-Run everything from the repository root.
+You need a Fly account with a card added.
 
-1. Pick an app name (it becomes `<name>.fly.dev`) and create the app:
+1. In the dashboard, launch a new app from your GitHub repository (your fork of openGym).
+2. Keep the settings `fly.toml` brings: 256 MB of memory, one Machine. More memory or more
+   Machines cost more than the Free plan's $5.
+3. Deploy. Fly builds `contrib/fly/Dockerfile` and creates the volume.
+4. Continue at [After the first deploy](#after-the-first-deploy).
 
-   ```bash
-   fly auth login
-   fly apps create <name>
-   ```
+## Deploy from the command line
 
-2. In `contrib/fly/fly.toml`, replace the three `CHANGE-ME` with that name. Change
-   `primary_region` if Madrid (`mad`) is not close to you (`fly platform regions`).
+You need [flyctl](https://fly.io/docs/flyctl/install/). Run everything from the repository root.
 
-3. Create the volume, in the same region:
+```bash
+fly auth login
+fly apps create <name>                       # becomes <name>.fly.dev
+fly volumes create opengym_data --size 1 --region mad --app <name>
+fly deploy --app <name>
+```
 
-   ```bash
-   fly volumes create opengym_data --size 1 --region mad --app <name>
-   ```
+Change `mad` (Madrid) to a region near you (`fly platform regions`), and `primary_region` in
+`fly.toml` with it.
 
-4. Deploy:
+## After the first deploy
 
-   ```bash
-   fly deploy . --config contrib/fly/fly.toml --dockerfile contrib/fly/Dockerfile
-   ```
-
-5. Open `https://<name>.fly.dev` and create your profile. With `FIRST_USER_ADMIN=1` (set in
+1. Open `https://<name>.fly.dev` and create your profile. With `FIRST_USER_ADMIN=1` (set in
    `fly.toml`) the first profile becomes the admin.
-
-6. The address is public, so close signup once your profile exists:
+2. The address is public, so close signup once your profile exists:
 
    ```bash
    fly secrets set INVITE_ONLY=1 --app <name>
    ```
 
-   (`fly secrets set` restarts the Machine with the new value. You can also add it to `[env]`
-   in `fly.toml` and deploy again.) Other settings from `.env.example` work the same way.
+   (`fly secrets set` restarts the Machine with the new value. The dashboard's Secrets page
+   does the same.) Other settings from `.env.example` work the same way.
 
 ## Good to know
 
 - **Hostname.** Passkeys only work on the hostname in `RP_ID` and `ORIGIN`. With your own
-  domain (`fly certs add`), change both and deploy again. Passkeys made on the old hostname
-  stop working, so do this before you create your profile, or keep password sign-in
-  (`PASSWORD_LOGIN=1`) as a way back in.
+  domain (`fly certs add`), set `RP_ID=gym.example.com` and `ORIGIN=https://gym.example.com`
+  and deploy again. Passkeys made on the old hostname stop working, so do this before you
+  create your profile, or keep password sign-in (`PASSWORD_LOGIN=1`) as a way back in.
 - **Backups.** Fly takes daily snapshots of the volume (`fly volumes snapshots list`), but they
   are not a backup you hold. Use "Export backup (JSON)" in Settings → Data & backup now and
-  then, or
-  [WebDAV backup](../../docs/WEBDAV_BACKUP.md).
+  then, or [WebDAV backup](../../docs/WEBDAV_BACKUP.md).
 - **Memory.** The image uses about 50 MB idle. If the Machine runs out of memory, raise
   `memory` in `fly.toml` to `512mb`.
 - **Client addresses.** The API sees Fly's proxy as the client address, so its per-address
@@ -76,4 +76,5 @@ Run everything from the repository root.
 ## Other platforms
 
 The image also runs on platforms that set `PORT` (Railway, Render): nginx listens on that port
-and the API stays on `API_PORT` (3000). It still needs a persistent volume mounted at `/data`.
+and the API stays on `API_PORT` (3000). It still needs a persistent volume mounted at `/data`,
+and `RP_ID` and `ORIGIN` set to its address.

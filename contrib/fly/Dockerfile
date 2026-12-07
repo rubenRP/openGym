@@ -1,5 +1,5 @@
 # openGym in ONE container, for platforms that run a single process per app and give it a
-# persistent volume: Fly.io first (fly.toml beside this file), and anything with the same shape.
+# persistent volume: Fly.io first (fly.toml at the repository root), and anything with the same shape.
 # The usual deployment is still docker-compose.yml with its two images; this one puts the same
 # two pieces side by side: nginx serves the app and proxies /api to the API on 127.0.0.1, and
 # start.sh runs both and stops the container when either one exits.
@@ -60,7 +60,7 @@ ENV DATA_DIR=/data
 # nginx sits in front of the API and overwrites the forwarding headers, as in docker-compose.yml.
 ENV TRUST_PROXY=1
 # Where nginx finds the API. NGINX_PORT is left unset: start.sh takes it from the platform's PORT,
-# or 8080 when there is none (Fly.io sets none; fly.toml's internal_port is 8080).
+# or 8080 when there is none (Fly.io sets none; the root fly.toml's internal_port is 8080).
 ENV API_PORT=3000
 ENV BACKEND=127.0.0.1
 # There is no DNS lookup to make (BACKEND is an address), but the template needs a resolver.
