@@ -4,7 +4,7 @@
 #
 
 app = 'opengym-czccdg'
-primary_region = 'iad'
+primary_region = 'cdg'
 kill_signal = 'SIGTERM'
 kill_timeout = '10s'
 
