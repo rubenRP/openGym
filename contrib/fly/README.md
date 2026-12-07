@@ -37,12 +37,12 @@ You need [flyctl](https://fly.io/docs/flyctl/install/). Run everything from the 
 ```bash
 fly auth login
 fly apps create <name>                       # becomes <name>.fly.dev
-fly volumes create opengym_data --size 1 --region mad --app <name>
+fly volumes create opengym_data --size 1 --region cdg --app <name>
 fly deploy --app <name>
 ```
 
-Change `mad` (Madrid) to a region near you (`fly platform regions`), and `primary_region` in
-`fly.toml` with it.
+Change `cdg` (Paris) to a region near you (`fly platform regions`), and `primary_region` in
+`fly.toml` with it. Madrid (`mad`) is retired: Fly no longer creates machines or volumes there.
 
 ## After the first deploy
 
